@@ -248,6 +248,39 @@ every lookup used the Sleeper one. `LINES.get('WAS')` had returned `None` since
 week 1, so Washington players were the one team in the league getting no Vegas
 adjustment at all.
 
+### The news scan called every downgrade good news (Nov 11)
+
+`newsscan.py` exists to catch a player getting worse before lineups lock. It
+ranks designations against a worst-to-best table so a move between them can be
+reported as an upgrade or a downgrade rather than just "changed":
+
+```python
+SEVERITY = ['IR', 'PUP', 'SUS', 'NA', 'OUT', 'DOUBTFUL', 'QUESTIONABLE', None]
+```
+
+Sleeper sends those values title-cased — `'Doubtful'`, not `'DOUBTFUL'`. Every
+real designation therefore missed the lookup, fell into the `except ValueError`
+branch, and scored the same as *no designation at all*. With both sides of the
+comparison scoring identically, `sev(b) < sev(a)` was never true, so **every**
+change was labelled an upgrade and sorted to the bottom of the report, under the
+genuine ones.
+
+It surfaced on Puka Nacua going Questionable → **Doubtful** and printing as
+`[better]`. That is the exact failure the scan was written to prevent: a player
+getting worse, reported as good news, and buried.
+
+The shape of this one is the same as the `WSH`/`WAS` bug above and worth naming,
+because it is the third time it has happened here: two sides of a comparison
+that look identical in the source and are not equal at runtime. A string from an
+external feed was trusted to match a constant written by hand. Neither failed
+loudly — one returned `None`, this one returned a plausible-looking label. A
+silent wrong answer survives much longer than a crash.
+
+`sev()` has no other caller, so no projection, baseline or win-probability
+number ever moved. The damage was confined to what the report said and the order
+it said it in — which, for the one job of flagging a late downgrade, was the
+whole job.
+
 ---
 
 ## Where the pieces live

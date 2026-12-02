@@ -62,3 +62,7 @@ state/news_snapshot.json
 state/news_changes.json
 state/startsit_holes.json
 state/sent_log.tsv
+
+# MUNCH is its own repository (github.com/AnkithMareddy/MUNCH) that happens to sit
+# in this folder. Ignored so it never gets committed into this one by a stray git add -A.
+MUNCH/
